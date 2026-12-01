@@ -926,23 +926,27 @@ $libera_data_passada = ($cards_portal === null) || (($cards_portal['agenda_data_
             </div>
           </div>
 
-          <!-- Resumo de backups (rotina diária "Backup, Relatórios e Banco de Dados") —
-               irmão direto na row para que col-md-8 do Bootstrap funcione ao lado do checklist. -->
-          <div id="resp-backup" style="display:none" class="col-md-8 mb-3">
-            <label class="form-label fw-semibold">💾 Resumo de Backups (ontem)</label>
-            <div id="resp-backup-texto" class="p-3 border rounded" style="background:#f8fafc;white-space:pre-wrap;font-family:monospace;font-size:.72rem"></div>
-          </div>
+          <!-- Resumo de backups (rotina diária "Backup, Relatórios e Banco de Dados") e o
+               Reconhecimento Facial logo abaixo, dentro da MESMA coluna (col-md-8) —
+               assim fica colado embaixo do resumo de backups, em vez de cair embaixo da
+               coluna da esquerda (que é mais alta por ter Ponto + Banco de Dados). -->
+          <div class="col-md-8 mb-3">
+            <div id="resp-backup" style="display:none" class="mb-3">
+              <label class="form-label fw-semibold">💾 Resumo de Backups (ontem)</label>
+              <div id="resp-backup-texto" class="p-3 border rounded" style="background:#f8fafc;white-space:pre-wrap;font-family:monospace;font-size:.72rem"></div>
+            </div>
 
-          <!-- [SPEC: reconhecimento-resumo-rotina-diaria] Reconhecimento Facial —
-               mesma rotina diária, logo abaixo do Resumo de Backups: status +
-               histórico ontem/hoje (texto, entra na resposta) + miniatura da
-               última face (só visual, não entra no texto enviado ao GLPI). -->
-          <div id="resp-reconhecimento" style="display:none" class="col-12 mb-3">
-            <label class="form-label fw-semibold">📷 Reconhecimento Facial</label>
-            <div id="resp-reconhecimento-texto" class="p-3 border rounded" style="background:#f8fafc;white-space:pre-wrap;font-family:monospace;font-size:.72rem"></div>
-            <div id="resp-reconhecimento-face-wrap" style="display:none" class="mt-2">
-              <img id="resp-reconhecimento-face-img" style="max-width:150px;border-radius:6px;display:block" alt="Última face detectada"/>
-              <small id="resp-reconhecimento-face-legenda" class="text-muted"></small>
+            <!-- [SPEC: reconhecimento-resumo-rotina-diaria] Reconhecimento Facial —
+                 mesma rotina diária, logo abaixo do Resumo de Backups: status +
+                 histórico ontem/hoje (texto, entra na resposta) + miniatura da
+                 última face (só visual, não entra no texto enviado ao GLPI). -->
+            <div id="resp-reconhecimento" style="display:none">
+              <label class="form-label fw-semibold">📷 Reconhecimento Facial</label>
+              <div id="resp-reconhecimento-texto" class="p-3 border rounded" style="background:#f8fafc;white-space:pre-wrap;font-family:monospace;font-size:.72rem"></div>
+              <div id="resp-reconhecimento-face-wrap" style="display:none" class="mt-2">
+                <img id="resp-reconhecimento-face-img" style="max-width:150px;border-radius:6px;display:block" alt="Última face detectada"/>
+                <small id="resp-reconhecimento-face-legenda" class="text-muted"></small>
+              </div>
             </div>
           </div>
 
