@@ -74,6 +74,15 @@ if ($action) {
     header('Content-Type: application/json');
     try {
 
+    // Ações sensíveis (alteram cadastro/grupo): só o front-end escondia
+    // o botão disso, servidor nunca checava (achado #4 da auditoria
+    // 2026-11-11).
+    $acoes_admin = ['add', 'edit', 'delete', 'save_grupo', 'delete_grupo'];
+    if (in_array($action, $acoes_admin, true) && !$is_admin) {
+        echo json_encode(['ok' => false, 'msg' => 'Sem permissão']);
+        exit;
+    }
+
     // ── List (só VNC) ──────────────────────────────────────────
     if ($action === 'list') {
         $sql = "SELECT id, nome, ip, descricao, usuario,
@@ -254,6 +263,7 @@ if ($action) {
     .stat-pill{background:white;border:1px solid #e5e7eb;border-radius:8px;padding:.4rem .85rem;font-size:.78rem;display:flex;align-items:center;gap:.4rem;}
     #toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;}
   </style>
+  <script src="sessao_guard.js"></script>
 </head>
 <body>
 <div class="topbar">

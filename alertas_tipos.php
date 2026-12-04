@@ -19,6 +19,7 @@ require_once __DIR__ . '/monitor_lib.php';
 require_once __DIR__ . '/monitor_links_lib.php'; // rede_link — links de internet das lojas (pfSense)
 require_once __DIR__ . '/sefaz_lib.php';
 require_once __DIR__ . '/solides_lib.php';
+require_once __DIR__ . '/reconhecimento_lib.php';
 require_once __DIR__ . '/impressoras_lib.php';
 require_once __DIR__ . '/monitor_antenas_lib.php'; // antenas UniFi via SSH (worker consome via HTTP, ver alerta_antenas_status())
 require_once __DIR__ . '/wpp/evo_api.php'; // evo_send_text() — usado por alerta_dispensar()
@@ -318,6 +319,28 @@ function alertas_catalogo(): array
             ],
             'check'  => 'alerta_check_solides_sem_contato',
             'render' => 'alerta_render_solides',
+            'icone'  => 'bi-wifi-off',
+            'cor'    => 'warning',
+        ],
+        'reconhecimento_checagem' => [
+            'nome'      => 'Reconhecimento Facial com problema',
+            'descricao' => 'Checagem de saúde do Reconhecimento Facial fora do normal (Defense, Evolution, WhatsApp, Envio). Vem do webhook do coletor periodicamente.',
+            'params'    => [
+                'minutos' => ['label' => 'Ignorar diagnóstico mais velho que (min)', 'default' => 15, 'min' => 6, 'max' => 240],
+            ],
+            'check'  => 'alerta_check_reconhecimento_checagem',
+            'render' => 'alerta_render_reconhecimento',
+            'icone'  => 'bi-camera-video',
+            'cor'    => 'danger',
+        ],
+        'reconhecimento_sem_contato' => [
+            'nome'      => 'Reconhecimento Facial sem contato',
+            'descricao' => 'O coletor de Reconhecimento Facial parou de mandar o diagnóstico de saúde — coletor, rede ou webhook fora do ar.',
+            'params'    => [
+                'minutos' => ['label' => 'Minutos sem contato', 'default' => 15, 'min' => 6, 'max' => 240],
+            ],
+            'check'  => 'alerta_check_reconhecimento_sem_contato',
+            'render' => 'alerta_render_reconhecimento',
             'icone'  => 'bi-wifi-off',
             'cor'    => 'warning',
         ],
@@ -668,13 +691,19 @@ function alerta_antenas_status(): array
  * vs. alerta_check_sefaz_ms(), que só faz o fetch + delega).
  *
  * @param array $antenas snapshot (mesmo formato de alerta_antenas_status())
+ * @param int $falhasParaCair tolerância — só abre ocorrência com
+ *   falhas_consecutivas >= este valor (default 1 = dispara na 1ª falha,
+ *   comportamento original, preservado pros testes/chamadores que não
+ *   passam o 2º argumento).
  * @return array ocorrências: ['chave','titulo','loja','detalhe']
  */
-function antena_ocorrencias_offline(array $antenas): array
+function antena_ocorrencias_offline(array $antenas, int $falhasParaCair = 1): array
 {
     $out = [];
+    $limiar = max(1, $falhasParaCair);
     foreach ($antenas as $a) {
         if (($a['status'] ?? '') !== 'offline') continue;
+        if ((int) ($a['falhas_consecutivas'] ?? 1) < $limiar) continue;
         $out[] = [
             'chave'   => 'antena_offline:' . $a['id'],
             'titulo'  => 'Antena offline: ' . ($a['nome'] ?? $a['ip'] ?? ''),
@@ -729,7 +758,8 @@ function antena_ocorrencias_clientes_excesso(array $antenas, int $limite): array
 /** @return array ocorrências: ['chave','titulo','loja','detalhe'] */
 function alerta_check_antena_offline(PDO $pdo, array $p): array
 {
-    return antena_ocorrencias_offline(alerta_antenas_status());
+    $falhasParaCair = max(1, (int) wpp_cfg_get('antena_falhas_para_cair', '3'));
+    return antena_ocorrencias_offline(alerta_antenas_status(), $falhasParaCair);
 }
 
 function alerta_check_antena_reinicio(PDO $pdo, array $p): array

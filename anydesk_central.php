@@ -82,6 +82,15 @@ if ($action) {
     header('Content-Type: application/json');
     try {
 
+    // Ações sensíveis (expõem senha em texto puro ou alteram cadastro):
+    // só o front-end escondia o botão disso, servidor nunca checava
+    // (achado #4 da auditoria 2026-11-11).
+    $acoes_admin = ['add', 'edit', 'delete', 'bat', 'get_password', 'save_grupo', 'delete_grupo'];
+    if (in_array($action, $acoes_admin, true) && !$is_admin) {
+        echo json_encode(['ok' => false, 'msg' => 'Sem permissão']);
+        exit;
+    }
+
     // ── List ─────────────────────────────────────────────────
     if ($action === 'list') {
         $categoria = $_GET['categoria'] ?? '';
@@ -315,6 +324,7 @@ body{font-family:"Segoe UI",system-ui,sans-serif;background:#f3f4f6;min-height:1
 .toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:.5rem}
 .toast{box-shadow:0 4px 12px rgba(0,0,0,.15);border-radius:8px;font-size:.85rem;max-width:380px}
 </style>
+  <script src="sessao_guard.js"></script>
 </head>
 <body>
 
